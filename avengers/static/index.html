@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Avengers HQ</title>
+<style>
+  :root{--bg:#0b0e14;--panel:#121722;--panel2:#171d2b;--line:#232b3d;--text:#e6e9ef;--mute:#8a93a6;--accent:#ef4444}
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(1200px 600px at 10% -10%,#1b2133 0,var(--bg) 60%);color:var(--text);
+       font:14px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+  header{display:flex;align-items:center;gap:14px;padding:18px 28px;border-bottom:1px solid var(--line)}
+  header h1{margin:0;font-size:20px;letter-spacing:.14em;text-transform:uppercase}
+  header .badge{margin-left:auto;font-size:12px;color:var(--mute);border:1px solid var(--line);padding:3px 10px;border-radius:99px}
+  .logo{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#ef4444,#f97316,#facc15,#22c55e,#38bdf8,#a78bfa,#f472b6,#ef4444);font-size:16px}
+  main{display:grid;grid-template-columns:320px 1fr;gap:20px;padding:20px 28px;max-width:1500px;margin:0 auto}
+  @media(max-width:900px){main{grid-template-columns:1fr}}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+  h2{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin:0 0 12px}
+  .card{display:grid;grid-template-columns:38px 1fr auto;gap:10px;align-items:center;padding:10px;border-radius:10px;
+        border:1px solid var(--line);background:var(--panel2);margin-bottom:8px;transition:.25s}
+  .card .em{font-size:20px;width:38px;height:38px;display:grid;place-items:center;border-radius:10px;background:#0006}
+  .card .nm{font-weight:650}
+  .card .rl{font-size:12px;color:var(--mute)}
+  .card .st{font-size:11px;padding:2px 8px;border-radius:99px;background:#0005;color:var(--mute)}
+  .card.leader{border-color:#ef444466}
+  .card.active{box-shadow:0 0 0 1px var(--c),0 0 18px -4px var(--c)}
+  .card.active .st{color:var(--c)}
+  .card.active .em{animation:pulse 1.2s infinite}
+  @keyframes pulse{50%{transform:scale(1.12)}}
+  .card .tl{grid-column:2/4;font-size:11px;color:var(--mute)}
+  form{display:flex;gap:10px;flex-wrap:wrap}
+  textarea{flex:1 1 420px;min-height:64px;resize:vertical;background:#0b0f18;color:var(--text);border:1px solid var(--line);
+           border-radius:10px;padding:12px;font:inherit}
+  select,button{background:#0b0f18;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:0 14px;font:inherit;height:42px}
+  button{background:var(--accent);border-color:var(--accent);font-weight:700;letter-spacing:.06em;cursor:pointer}
+  button:disabled{opacity:.5;cursor:wait}
+  .examples{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}
+  .examples span{font-size:12px;color:var(--mute);border:1px dashed var(--line);border-radius:99px;padding:2px 10px;cursor:pointer}
+  .examples span:hover{color:var(--text)}
+  #feed{display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow:auto;padding-right:4px}
+  .ev{border-left:3px solid var(--c,#555);background:var(--panel2);border-radius:8px;padding:8px 12px}
+  .ev .hd{font-size:12px;color:var(--mute);margin-bottom:2px}
+  .ev .hd b{color:var(--c)}
+  .ev.tool{padding:4px 12px;font-size:12px;color:var(--mute);background:transparent}
+  .ev pre{white-space:pre-wrap;margin:4px 0 0;font:12px/1.45 ui-monospace,Menlo,monospace;color:#cdd3de}
+  .ev details summary{cursor:pointer;color:var(--mute);font-size:12px}
+  #debrief{display:none;margin-top:20px}
+  #debrief .md{line-height:1.6}
+  .md h1,.md h2,.md h3{color:var(--text);text-transform:none;letter-spacing:0;font-size:1.15em;margin:1em 0 .4em}
+  .md code{background:#0008;padding:1px 5px;border-radius:5px}
+  .md pre{background:#0008;padding:12px;border-radius:8px;overflow:auto}
+  .md table{border-collapse:collapse}.md td,.md th{border:1px solid var(--line);padding:4px 10px}
+  .md a{color:#38bdf8}
+  .usage{font-size:12px;color:var(--mute);margin-top:12px}
+  .empty{color:var(--mute);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">⭐</div>
+  <h1>Agent Avengers HQ</h1>
+  <span class="badge" id="mode">connecting…</span>
+</header>
+<main>
+  <aside class="panel">
+    <h2>The Team</h2>
+    <div id="roster"></div>
+    <h2 style="margin-top:18px">Long-term memory</h2>
+    <div id="mem" class="empty">—</div>
+  </aside>
+  <section>
+    <div class="panel">
+      <h2>New mission</h2>
+      <form id="f">
+        <textarea id="obj" placeholder="Give the Commander an objective… e.g. 'Compare the top 3 vector databases for a 10M-document RAG app and recommend one'"></textarea>
+        <select id="effort" title="Commander effort">
+          <option value="medium">medium</option><option value="high" selected>high</option><option value="xhigh">xhigh</option>
+        </select>
+        <button id="go">ASSEMBLE</button>
+      </form>
+      <div class="examples" id="ex"></div>
+    </div>
+    <div class="panel" style="margin-top:20px">
+      <h2>Mission feed</h2>
+      <div id="feed"><div class="empty">No mission yet.</div></div>
+    </div>
+    <div class="panel" id="debrief">
+      <h2>⭐ Commander debrief</h2>
+      <div class="md" id="final"></div>
+      <div class="usage" id="usage"></div>
+    </div>
+  </section>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let TEAM = {};
+
+function md(src){
+  const blocks = [];
+  let s = esc(src).replace(/```[\w-]*\n([\s\S]*?)```/g, (_, c) => (blocks.push(c), `\u0000${blocks.length-1}\u0000`));
+  const lines = s.split("\n"), out = [];
+  for (let i = 0; i < lines.length; i++){
+    let l = lines[i];
+    if (/^\|.*\|\s*$/.test(l)){
+      const rows = [];
+      while (i < lines.length && /^\|.*\|\s*$/.test(lines[i])) rows.push(lines[i++]);
+      i--;
+      const cells = r => r.trim().slice(1,-1).split("|").map(c => c.trim());
+      const body = rows.filter(r => !/^\|[\s:|-]+\|$/.test(r.trim()));
+      out.push("<table>" + body.map((r,k) => "<tr>" + cells(r).map(c => k ? `<td>${inline(c)}</td>` : `<th>${inline(c)}</th>`).join("") + "</tr>").join("") + "</table>");
+      continue;
+    }
+    let m;
+    if ((m = l.match(/^(#{1,4})\s+(.*)/))) out.push(`<h3>${inline(m[2])}</h3>`);
+    else if ((m = l.match(/^\s*[-*]\s+(.*)/))) out.push(`<li>${inline(m[1])}</li>`);
+    else if ((m = l.match(/^\s*\d+\.\s+(.*)/))) out.push(`<li>${inline(m[1])}</li>`);
+    else if (!l.trim()) out.push("<br>");
+    else out.push(`<div>${inline(l)}</div>`);
+  }
+  return out.join("").replace(/\u0000(\d+)\u0000/g, (_, n) => `<pre><code>${blocks[n]}</code></pre>`);
+}
+function inline(s){
+  return s.replace(/`([^`]+)`/g, "<code>$1</code>")
+          .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
+          .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+          .replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g, '$1<a href="$2" target="_blank" rel="noopener">$2</a>');
+}
+
+async function loadRoster(){
+  const r = await (await fetch("/api/roster")).json();
+  $("#mode").textContent = r.mock ? "MOCK MODE · offline simulation" : "LIVE · Claude API";
+  const all = [{...r.leader, tools: ["assign_mission"], leader: true}, ...r.heroes];
+  $("#roster").innerHTML = all.map(h => {
+    TEAM[h.key] = h;
+    return `<div class="card ${h.leader ? "leader" : ""}" id="c-${h.key}" style="--c:${h.color}">
+      <div class="em">${h.emoji}</div>
+      <div><div class="nm">${esc(h.codename)}</div><div class="rl">${esc(h.role)}</div></div>
+      <span class="st" id="s-${h.key}">idle</span>
+      <div class="tl" title="${esc(h.archetype)}">${esc(h.archetype)}</div></div>`;
+  }).join("");
+  $("#ex").innerHTML = ["Research the 3 best open-source vector databases and recommend one for a 10M-doc RAG app",
+    "Write and test a Python function that detects anagram groups in a word list",
+    "Estimate the monthly cost of serving 1M chat requests on Claude Haiku vs Opus"]
+    .map(e => `<span>${esc(e)}</span>`).join("");
+  document.querySelectorAll("#ex span").forEach(el => el.onclick = () => $("#obj").value = el.textContent);
+  loadMem();
+}
+async function loadMem(){
+  const m = await (await fetch("/api/memories")).json();
+  $("#mem").innerHTML = m.length ? m.slice(-6).reverse().map(x => `<div style="margin-bottom:6px"><b>${esc(x.topic)}</b>: ${esc(x.content)}</div>`).join("") : "Empty";
+}
+function status(key, text, active){
+  const c = $("#c-" + key), s = $("#s-" + key);
+  if (!c) return;
+  c.classList.toggle("active", !!active); s.textContent = text;
+}
+function add(ev){
+  const h = TEAM[ev.agent] || TEAM.commander, feed = $("#feed");
+  const who = `${h.emoji} <b>${esc(h.codename)}</b>`;
+  let html = "", cls = "ev";
+  switch (ev.type){
+    case "mission_start": html = `<div class="hd">🚨 Mission received</div>${esc(ev.objective)}`; status("commander","planning",1); break;
+    case "leader": html = `<div class="hd">${who} · plan</div>${md(ev.text)}`; break;
+    case "assign": html = `<div class="hd">⭐ Commander → ${who}</div><details><summary>brief</summary><pre>${esc(ev.brief)}</pre></details>`;
+      status(ev.agent, "on mission", 1); status("commander","coordinating",1); break;
+    case "tool": cls += " tool"; html = `${who} uses <code>${esc(ev.tool)}</code> ${esc(ev.input)}`; break;
+    case "tool_result": cls += " tool"; html = `${who} ← <code>${esc(ev.tool)}</code> ${esc(ev.output)}`; break;
+    case "note": cls += " tool"; html = `${who} ${esc(ev.text)}`; break;
+    case "report": html = `<div class="hd">${who} · field report · ${ev.seconds}s${ev.error ? " ⚠️" : ""}</div><details open><summary>report</summary><div class="md">${md(ev.text)}</div></details>`;
+      status(ev.agent, ev.error ? "failed" : "reported", 0); break;
+    case "error": html = `<div class="hd">⚠️ Error</div><pre>${esc(ev.text)}</pre>`; status("commander","error",0); break;
+    case "final":
+      status("commander","done",0);
+      $("#debrief").style.display = "block"; $("#final").innerHTML = md(ev.text);
+      const t = ev.usage.total;
+      $("#usage").textContent = `Tokens: ${t.input_tokens.toLocaleString()} in · ${t.output_tokens.toLocaleString()} out · ${t.cache_read_input_tokens.toLocaleString()} cache-read`;
+      $("#debrief").scrollIntoView({behavior:"smooth"}); loadMem(); return;
+  }
+  const d = document.createElement("div"); d.className = cls; d.style.setProperty("--c", h.color); d.innerHTML = html;
+  feed.appendChild(d); feed.scrollTop = feed.scrollHeight;
+}
+$("#f").onsubmit = async e => {
+  e.preventDefault();
+  const objective = $("#obj").value.trim(); if (!objective) return;
+  $("#go").disabled = true; $("#feed").innerHTML = ""; $("#debrief").style.display = "none";
+  Object.keys(TEAM).forEach(k => status(k, "idle", 0));
+  const r = await (await fetch("/api/mission", {method:"POST", headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({objective, effort: $("#effort").value})})).json();
+  const es = new EventSource("/api/events/" + r.id);
+  es.onmessage = m => add(JSON.parse(m.data));
+  es.addEventListener("end", () => { es.close(); $("#go").disabled = false; });
+  es.onerror = () => { es.close(); $("#go").disabled = false; };
+};
+loadRoster();
+</script>
+</body>
+</html>

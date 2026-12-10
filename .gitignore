@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+*.pyc
+missions/
+.env
+.DS_Store
